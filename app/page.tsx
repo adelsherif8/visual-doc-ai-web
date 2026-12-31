@@ -124,7 +124,7 @@ export default function Page() {
         loadSample(SAMPLES[0].name, s);
       })
       .catch(() => {
-        const s = { mock: true, model: "gpt-4o-mini" };
+        const s = { mock: true, model: "gpt-6-luna" };
         setStatus(s);
         loadSample(SAMPLES[0].name, s);
       });
@@ -223,7 +223,7 @@ export default function Page() {
               {status.mock ? "Offline preview (no key)" : "Live — real OCR + VLM on every doc"}
             </span>
           )}
-          <span className="badge">model {status?.model || "gpt-4o-mini"}</span>
+          <span className="badge">model {status?.model || "gpt-6-luna"}</span>
           <span className="badge">OCR-grounded boxes</span>
           <span className="badge">confidence scores</span>
         </div>
@@ -276,7 +276,7 @@ export default function Page() {
             {!loading && shown && <Boxes fields={shown.fields} />}
             {loading && (
               <div className="placeholder">
-                <span className="spin" /> &nbsp;running OCR + gpt-4o-mini…
+                <span className="spin" /> &nbsp;running OCR + gpt-6-luna…
               </div>
             )}
           </div>
@@ -386,7 +386,7 @@ export default function Page() {
 
       <div className="foot">
         Every document — sample or upload — runs the same real pipeline: tesseract.js OCR for
-        boxes, gpt-4o-mini for the values. Boxes are grounded on the page by OCR.
+        boxes, gpt-6-luna for the values. Boxes are grounded on the page by OCR.
       </div>
     </div>
   );

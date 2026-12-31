@@ -1,4 +1,4 @@
-// Server-side VLM call only — gpt-4o-mini reads the document image and returns
+// Server-side VLM call only — gpt-6-luna reads the document image and returns
 // typed fields + confidence. OCR (bounding boxes) and the regex baseline run in
 // the browser, so this function stays fast and well under the serverless limit.
 import OpenAI from "openai";
@@ -6,9 +6,15 @@ import OpenAI from "openai";
 import { Extraction, Field, LineItem } from "@/lib/types";
 
 export const MOCK = !process.env.OPENAI_API_KEY;
-export const MODEL = process.env.OPENAI_MODEL || "gpt-4o-mini";
+// OpenAI shuts the GPT-4o and GPT-4.1 families down on 14 January 2027; never call one, even if an old env var names it.
+const current = (name: string | undefined, fallback: string) => (!name || /^gpt-4(o|\.1|-)/.test(name) ? fallback : name);
+// This model reasons by default. Off keeps the demo fast and is what allows a temperature and tools.
+// Typed as {} because the installed SDK's types predate "none".
+export const NO_REASONING = { reasoning_effort: "none" } as {};
+export const MODEL = current(process.env.OPENAI_MODEL, "gpt-6-luna");
 
 const PRICING: Record<string, { input: number; output: number }> = {
+  "gpt-6-luna": { input: 0.1, output: 0.5 },
   "gpt-4o": { input: 2.5, output: 10 },
   "gpt-4o-mini": { input: 0.15, output: 0.6 },
 };
@@ -34,6 +40,7 @@ export async function extractVlm(dataUrl: string): Promise<Extraction> {
   const client = new OpenAI();
   const resp = await client.chat.completions.create({
     model: MODEL,
+    ...NO_REASONING,
     temperature: 0,
     response_format: { type: "json_object" },
     messages: [
